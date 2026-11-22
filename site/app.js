@@ -171,11 +171,11 @@ function startLink(start) {
   return `<a href="${loc.map}" target="_blank" rel="noopener">${esc(loc.town)}</a> <span class="muted">· ${esc(loc.spot)}</span>`;
 }
 
-// Where a ride starts, for its calendar row: the town, then the exact spot linked to its map.
+// Where a ride starts, for its calendar row: the exact spot linked to its map, then the town.
 function startPlace(start) {
   const loc = LOCATIONS[start];
-  if (!loc) return [esc(start ?? "")];
-  return [esc(loc.town), `<a href="${loc.map}" target="_blank" rel="noopener">${esc(loc.spot)}</a>`];
+  if (!loc) return `Start: ${esc(start ?? "")}`;
+  return `Start: <a href="${loc.map}" target="_blank" rel="noopener">${esc(loc.spot)}</a>, ${esc(loc.town)}`;
 }
 
 function chips(current, onKey, bands = BANDS) {
@@ -284,7 +284,7 @@ function rideRow(ride, opts = {}) {
         <div class="ride-title"><span class="ride-name">${title}</span>${flags.map((f) => ` <span class="tag">${f}</span>`).join("")}${ride.override_note ? ` <span class="ride-override">${esc(ride.override_note)}</span>` : ""}</div>
         <div class="ride-when">
           ${ride.time ? `<span>${esc(ride.time)}</span>` : past ? "" : `<span class="tba">Start time TBA</span>`}
-          ${start ? startPlace(start).map((p) => `<span>${p}</span>`).join("") : ""}
+          ${start ? `<span>${startPlace(start)}</span>` : ""}
         </div>
         <div class="ride-meta">
           <span>${esc(ride.type)}</span>
@@ -378,7 +378,7 @@ function firstRide() {
         <ol class="steps" role="list">
           <li>
             <h3>Join Randonneurs USA</h3>
-            <p>Every rider needs an active RUSA membership, which covers the event insurance. <a href="https://rusa.org/pages/memberservices" target="_blank" rel="noopener">Join on the RUSA website</a> and you'll get a RUSA number.</p>
+            <p>Every rider needs an active RUSA membership ($30 a year). Membership records your finished rides on the RUSA website, makes you eligible for RUSA and ACP awards and medals, opens up the permanents program, and brings the quarterly <em>American Randonneur</em> magazine. It's also required to qualify for Paris-Brest-Paris. <a href="https://rusa.org/pages/memberservices" target="_blank" rel="noopener">Join on the RUSA website</a> and you'll get a RUSA number; allow up to 48 hours for it to come through. If you join in October through December, your membership also covers the following year.</p>
           </li>
           <li>
             <h3>Fill in the new rider sign-up</h3>
@@ -430,7 +430,10 @@ function about() {
       <p>No! Any bike you are comfortable on will do just fine. It's best to have some way to carry food, clothing, etc., and for the longer rides you'll need a reliable lighting setup. But don't let equipment stop you from getting started: you can ride a populaire on almost any bike!</p>
 
       <h3>Do I need to be a member to take part in a brevet?</h3>
-      <p>Yes, for insurance purposes all riders need an active <a href="https://rusa.org">Randonneurs USA</a> membership; you can join on the RUSA website. If you have questions, contact our RBA (Regional Brevet Administrator); contact details are at the bottom of every page.</p>
+      <p>Yes, all riders need an active <a href="https://rusa.org/pages/member-benefits" target="_blank" rel="noopener">Randonneurs USA</a> membership; you can join on the RUSA website. Membership also records your results and makes you eligible for RUSA and ACP awards. If you have questions, contact our RBA (Regional Brevet Administrator); contact details are at the bottom of every page.</p>
+
+      <h3 id="rba">What's an RBA?</h3>
+      <p>The Regional Brevet Administrator runs a region's RUSA events. Ours is Pete Dusel, for RUSA's Central/Western New York region. The RBA schedules the rides, gets routes approved by RUSA, takes registrations and certifies results. Email the RBA with any question about riding with us.</p>
 
       <h3>Why is this all so French?</h3>
       <p>Long-distance "audax" riding began in Italy in the 1890s and was taken up in France soon after. In the early 1920s the Audax Club Parisien created the <em>allure libre</em> ("free pace") format: rather than riding together at a set pace behind a road captain, riders go at their own speed and need only reach each control in time. That format is randonneuring, and the ACP still certifies brevets worldwide, which is why the vocabulary is French.</p>
