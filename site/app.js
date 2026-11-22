@@ -258,6 +258,12 @@ function cueLinks(cues) {
   return cues.length === 1 ? a(cues[0], "Cue sheet") : `Cue sheets ${cues.map((c, i) => a(c, i + 1)).join(" · ")}`;
 }
 
+// "GPS route" linking to RideWithGPS, or "GPS routes 1 · 2" for a route in parts.
+function mapLinks(maps) {
+  const a = (m, label) => `<a href="https://ridewithgps.com/routes/${m.id}" target="_blank" rel="noopener">${label}</a>`;
+  return maps.length === 1 ? a(maps[0], "GPS route") : `GPS routes ${maps.map((m, i) => a(m, esc(m.label || i + 1))).join(" · ")}`;
+}
+
 // opts.blurb: show the route's description (off on a route's own page, which already shows it).
 function rideRow(ride, opts = {}) {
   const { route, name, km, start } = rideInfo(ride);
@@ -291,6 +297,7 @@ function rideRow(ride, opts = {}) {
           <span>Route ${km} km</span>
           ${finish ? `<span>Finish: ${esc(finish)}</span>` : ""}
           <span>${esc(ride.fee)}</span>
+          ${route?.rwgps.length ? `<span>${mapLinks(route.rwgps)}</span>` : ""}
           ${route?.cues?.length ? `<span>${cueLinks(route.cues)}</span>` : ""}
           ${ride.ebrevet ? `<span><a href="${ride.ebrevet}" target="_blank" rel="noopener">Event page</a></span>` : ""}
         </div>
