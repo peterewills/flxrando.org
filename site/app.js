@@ -236,10 +236,10 @@ function rideInfoBox(heading) {
         <li><a href="https://rusa.org/pages/new-member-guide" target="_blank" rel="noopener">RUSA new member guide</a></li>
       </ul>
       <ul class="info-notes">
-        <li><strong>Register ahead</strong> by email, using the Register link on each ride, so brevet cards and cue sheets can be ready. Registering on the day is usually fine, except for flèches, traces, and rides of 600&nbsp;km and longer.</li>
+        <li><strong>Register ahead</strong> by email, using the Register link on each ride, so pre-printed waivers, brevet cards and cue sheets can be ready.</li>
         <li><strong>First time riding with us?</strong> Fill in the <a href="${RIDER_INFO_FORM}">rider info form</a> so your details are on file and your paperwork can be printed ahead.</li>
         <li><strong>Cue sheets on this site are unofficial.</strong> Pick up the official cue sheet at the start.</li>
-        <li>Any event may be cancelled or rescheduled up to its start.</li>
+        <li>Any event may be cancelled, rescheduled or have its route changed up to its start.</li>
       </ul>
     </details>`;
 }
@@ -337,7 +337,7 @@ function waterfallsFeature() {
       <div class="wf-card-body">
         <p class="eyebrow">Our grand randonnée</p>
         <h2>WNY Waterfalls 1300K / 1200K / 1000K</h2>
-        <p>A cloverleaf of loops from Webster past Niagara Falls, the Finger Lakes gorges and the Lake Ontario shore, with 400K and 600K options. Sep 9–13, 2026.</p>
+        <p>A cloverleaf of loops from Webster past Niagara Falls, the Finger Lakes gorges and the Lake Ontario shore, with 400K and 600K options. Last run Sep 9–13, 2026; it may run again in 2028.</p>
         <span class="wf-card-go">Event details →</span>
       </div>
     </a>`;
@@ -393,7 +393,7 @@ function firstRide() {
           </li>
           <li>
             <h3>Pick a populaire and register</h3>
-            <p>Press Register on the ride to email the RBA. Populaires are free; brevets cost $10 to $25 depending on distance, paid in cash at the start.</p>
+            <p>Press Register on the ride to email the RBA. Populaires are free. Each brevet lists its fee, paid in cash at the start.</p>
             ${next
               ? `<ul class="rides">${rideRow(next)}</ul>`
               : `<p>The next populaire isn't on the <a href="/calendar">calendar</a> yet.</p>`}
@@ -661,7 +661,7 @@ function waterfalls() {
       <header class="wf-head">
         <img class="wf-medal" src="assets/photos/waterfalls/medal.jpg" alt="WNY Waterfalls finisher's medal">
         <div>
-          <p class="eyebrow">Grand randonnée · ACP / RUSA</p>
+          <p class="eyebrow">Grand randonnée · ACP / LRM</p>
           <h1>WNY Waterfalls 1300K / 1200K / 1000K</h1>
           <p class="wf-sub">With 400K and 600K options · <strong>Sep 9–13, 2026</strong> · 04:00 start, Webster, NY</p>
         </div>
@@ -802,22 +802,22 @@ function awards() {
     <a class="back" href="/about">← About</a>
     <article class="prose">
       <h1>Awards</h1>
-      <p>Randonneurs USA and the Audax Club Parisien recognize what riders achieve over a season and over the years. Here are the main awards; the complete list, with the rules for each, is on the <a href="https://rusa.org/pages/awards" target="_blank" rel="noopener">RUSA awards page</a>.</p>
+      <p>Randonneurs USA and the Audax Club Parisien recognize what riders achieve over a year and over the years. Some of the awards are below. The rules change, so check the <a href="https://rusa.org/pages/awards" target="_blank" rel="noopener">RUSA awards page</a> for the current, complete list and the exact rules for each.</p>
 
-      <h2>For finishing brevets</h2>
+      <h2>Some awards for finishing brevets</h2>
       <ul>
         <li><strong>Brevet medals:</strong> finish an ACP sanctioned brevet of 200, 300, 400, 600 or 1000 km.</li>
-        <li><strong>Super Randonneur:</strong> complete a series of 200, 300, 400 and 600 km brevets in one season. A Super Randonneur series also qualifies you to ride Paris-Brest-Paris.</li>
+        <li><strong>Super Randonneur:</strong> complete a series of 200, 300, 400 and 600 km brevets in one calendar year. If all four are ACP brevets, it's an ACP Super Randonneur, and no distance substitutions are allowed. If some or all are RUSA brevets, it's a RUSA Super Randonneur, and a longer brevet may stand in for a shorter one. A Super Randonneur series also qualifies you to ride Paris-Brest-Paris.</li>
         <li><strong>Randonneur 5000:</strong> complete 5000 km of ACP sanctioned events within four years, including a flèche, a full Super Randonneur series, a 1000 km and Paris-Brest-Paris.</li>
       </ul>
 
-      <h2>For riding all year</h2>
+      <h2>Some awards for riding all year</h2>
       <ul>
         <li><strong>P-12:</strong> complete a populaire (under 200 km) in each of 12 consecutive months.</li>
         <li><strong>R-12:</strong> complete a ride of 200 km or longer in each of 12 consecutive months.</li>
       </ul>
 
-      <h2>For distance</h2>
+      <h2>Some awards for distance</h2>
       <ul>
         <li><strong>RUSA distance awards:</strong> ride 1000, 2000, 3000, 4000 or 5000 km in RUSA events and permanents in a calendar year.</li>
         <li><strong>K-Hound:</strong> ride 10,000 km in a calendar year in RUSA events and permanents, Paris-Brest-Paris, or RM sanctioned events of 1200 km and longer.</li>

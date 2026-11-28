@@ -292,12 +292,12 @@ def fetch_rusa() -> list[dict]:
     return events
 
 
-def default_fee(km: int) -> str:
-    """Club fee by distance; rides.csv `fee` overrides it."""
+def default_fee(km: int, day: str) -> str:
+    """Usual club fee by distance and month; rides.csv `fee` overrides it."""
     if km < 200:
         return "Free"
     if km < 300:
-        return "$10"
+        return "$5" if int(day[5:7]) in (11, 12, 1, 2) else "$10"
     if km < 360:
         return "$20"
     if km < 400:
@@ -406,7 +406,7 @@ def calendar(events, routes, rides, problems, warnings) -> list[dict]:
             {k: e[k] for k in ("eid", "date", "type", "km", "route", "name")}
             | {"rusa_start": e["rusa_start"]}
             | {k: x.get(k, "") for k in keep}
-            | {"fee": x.get("fee") or default_fee(e["km"])}
+            | {"fee": x.get("fee") or default_fee(e["km"], e["date"])}
             | override(e, x)
         )
     return sorted(out, key=lambda r: (r["date"], r["km"]))

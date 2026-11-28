@@ -25,7 +25,7 @@ rides.csv adds our own details to a RUSA event. A ride needs a line only if it h
   - The RUSA event has no route yet (a far-future event, say): this attaches one of ours, usually a draft. The calendar tags it "Draft route" while it has no RUSA number. When RUSA assigns the event a route, the build fails until that RUSA number is in the `rusa` column of the right routes.csv line, which makes the draft an approved route. If RUSA's route isn't the one named here, the build fails too: RUSA's route always wins.
 - `time`, `finish_time`: like `7:30 AM`, or `TBD`, `Evening`, `Team choice`. Finish time is for team rides.
 - `start`, `finish`: a `key` from locations.csv or a place like `Tully, NY`. `start` is only needed when it differs from the route's start; `finish` is for team rides.
-- `fee`: only when it differs from the usual fee by distance: populaires free, 200K $10, 300K $20, 360K $36, 400K and 600K $25, longer TBD.
+- `fee`: only when it differs from the usual fee by distance: populaires free, 200K $10 ($5 November through February), 300K $20, 360K $36, 400K and 600K $25, longer TBD.
 - `ebrevet`: the randonneuring.org event page. For an upcoming ride, the build checks that the event page's date, start time, start town, distance and RideWithGPS route match ours, and fails if they don't.
 - `link`: a web address or a page on this site, like `/waterfalls`. The ride's name links here instead of to the route.
 - `description`: replaces the route's description on the calendar. `note`: a short extra line.
