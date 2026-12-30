@@ -58,6 +58,20 @@ External services the site talks to:
 - **randonneuring.org**: event pages linked from rides and checked at build time.
 - **distancerider.net**: the new rider sign-up form posts to the club's existing `RiderInfo.php` script, which adds the rider to the RBA's list and emails the RBA.
 
+## Browser support
+
+Some riders use old computers, so keep newer features out of `app.js` and `styles.css`.
+
+| | Chrome | Firefox | Safari | Edge |
+|---|---|---|---|---|
+| Pages work (layout may be plain) | 49 | 44 | 10.1 | 15 |
+| Layout looks as designed | 88 | 89 | 15 | 88 |
+
+Internet Explorer is not supported. These versions come from published feature support, not from testing in those browsers.
+
+- `app.js` stays at ES2016: no `async`/`await`, `?.`, `??`, `||=`, object spread, `.at()`, `Object.entries` or `Object.fromEntries`. Check the syntax with `npx acorn --ecma2016 --silent site/app.js` (it does not catch newer built-in functions).
+- The lower row is set by CSS with no like-for-like replacement, mainly `aspect-ratio` and `gap` in flex layouts.
+
 ## Current state
 
 Contact addresses live in `EMAILS` in `app.js`, split into user and domain to slow scrapers; the footer fills them in at load. The RBA address is where Register buttons send email and what the sign-up form passes to `RiderInfo.php`. `index.html` still sets `noindex, nofollow`, so search engines don't list the site; remove that tag when the club is ready to announce it.

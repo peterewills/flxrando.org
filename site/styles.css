@@ -9,6 +9,7 @@
   --lake-soft: #e1eae8;
   --forest: #3d5a36;
   --vine: #9a5530; /* rust accent */
+  --vine-soft: rgba(154, 85, 48, 0.15);
   --logo-panel: #8a9c7a;
   --logo-beam: #efe5c9;
   --logo-ink: #2c261f;
@@ -29,6 +30,7 @@
     --lake-soft: #1e2a2b;
     --forest: #a3bf92;
     --vine: #d88e62;
+    --vine-soft: rgba(216, 142, 98, 0.15);
     --logo-panel: #3b4a35;
     --logo-beam: #6a6249;
     --logo-ink: #ece5d6;
@@ -40,7 +42,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  overflow-x: clip; /* full-bleed photo uses 100vw, which includes the scrollbar */
+  overflow-x: hidden; overflow-x: clip; /* full-bleed photo uses 100vw, which includes the scrollbar */
   background: var(--bg);
   color: var(--ink);
   font: 16px/1.55 var(--sans);
@@ -58,7 +60,7 @@ h2 { font-size: 1.4rem; margin: 2rem 0 0.75rem; }
 .banner-inner { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.2rem; padding-bottom: calc(var(--bh) * 12 / 160 + 0.9rem); }
 .banner-art { position: absolute; right: 16px; bottom: 0; height: 100%; width: calc(var(--bh) * 240 / 160); overflow: visible; }
 .banner-inner > :not(svg) { position: relative; max-width: calc(100% - var(--bh) * 240 / 160 - 0.5rem); }
-.banner-title { font-family: var(--serif); font-weight: 700; font-size: clamp(1.25rem, 4.5vw, 2.7rem); line-height: 1.05; color: var(--ink); text-decoration: none; }
+.banner-title { font-family: var(--serif); font-weight: 700; font-size: 2rem; font-size: clamp(1.25rem, 4.5vw, 2.7rem); line-height: 1.05; color: var(--ink); text-decoration: none; }
 @media (max-width: 600px) {
   .banner { --bh: 130px; }
   .banner .eyebrow { display: none; }
@@ -108,7 +110,7 @@ h2 { font-size: 1.4rem; margin: 2rem 0 0.75rem; }
 .ride-km { font-family: var(--serif); font-size: 1.1rem; font-weight: 700; color: var(--vine); line-height: 1; text-align: left; white-space: nowrap; }
 .ride-km span { font-size: 0.7rem; margin-left: 0.1rem; }
 .ride-note { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
-.tag { margin-left: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; vertical-align: middle; background: color-mix(in srgb, var(--vine) 15%, transparent); color: var(--vine); }
+.tag { margin-left: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; vertical-align: middle; background: var(--vine-soft); color: var(--vine); }
 .ride-override { margin-left: 0.3rem; font-size: 0.85rem; font-weight: 500; color: var(--vine); }
 .ride.cancelled .ride-name, .ride.cancelled .ride-name a { text-decoration: line-through; color: var(--muted); }
 .month { margin-top: 2rem; }
@@ -141,7 +143,7 @@ h2 { font-size: 1.4rem; margin: 2rem 0 0.75rem; }
 .route-table td a { color: var(--ink); font-weight: 500; }
 .status { font-size: 0.78rem; padding: 0.1rem 0.5rem; border-radius: 999px; }
 .status-map { background: var(--lake-soft); color: var(--forest); }
-.status-cue { background: color-mix(in srgb, var(--vine) 15%, transparent); color: var(--vine); }
+.status-cue { background: var(--vine-soft); color: var(--vine); }
 .status-none { background: var(--line); color: var(--muted); }
 .small { font-size: 0.82rem; }
 .mtns { display: inline-flex; gap: 2px; vertical-align: middle; }
@@ -221,7 +223,7 @@ h2 { font-size: 1.4rem; margin: 2rem 0 0.75rem; }
 
 /* home: centred headline, intro + welcome card beside a modest photo (from the Claude Design mockup) */
 .home-hero { padding: 3rem 0 0; display: flex; flex-direction: column; gap: 2rem; }
-.home-hero h1 { margin: 0; text-align: center; font-size: clamp(2.1rem, 5vw, 3.25rem); line-height: 1.05; letter-spacing: -0.01em; text-wrap: balance; }
+.home-hero h1 { margin: 0; text-align: center; font-size: 2.5rem; font-size: clamp(2.1rem, 5vw, 3.25rem); line-height: 1.05; letter-spacing: -0.01em; text-wrap: balance; }
 .home-intro { display: flex; flex-wrap: wrap; gap: 2.5rem; align-items: center; }
 .home-intro-text { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 1.25rem; }
 .home-intro-text p { margin: 0; font-size: 1.19rem; line-height: 1.65; }

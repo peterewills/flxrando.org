@@ -1,7 +1,13 @@
+// Keep this file runnable in old browsers (see "Browser support" in ../README.md).
 const app = document.getElementById("app");
 // Content lives in content/*.csv (see content/README.md); route_stats.json is written
 // from RideWithGPS by ../build_routes.py.
 let LOCATIONS = {}, ROUTES = [], RIDES = [], routeById = {};
+
+// Stand-ins for ??, Object.fromEntries and .at(-1), which old browsers lack.
+const or = (value, fallback) => (value != null ? value : fallback);
+const fromPairs = (pairs) => pairs.reduce((o, p) => { o[p[0]] = p[1]; return o; }, {});
+const last = (a) => a[a.length - 1];
 
 // RFC 4180 CSV: quoted fields may hold commas, newlines and doubled quotes.
 function parseCsv(text) {
@@ -14,13 +20,13 @@ function parseCsv(text) {
       else if (c === '"') quoted = false;
       else field += c;
     } else if (c === '"') quoted = true;
-    else if (c === ",") { rows.at(-1).push(field); field = ""; }
-    else if (c === "\n") { rows.at(-1).push(field); field = ""; rows.push([]); }
+    else if (c === ",") { last(rows).push(field); field = ""; }
+    else if (c === "\n") { last(rows).push(field); field = ""; rows.push([]); }
     else if (c !== "\r") field += c;
   }
-  rows.at(-1).push(field);
+  last(rows).push(field);
   const [head, ...body] = rows;
-  return body.filter((r) => r.some((x) => x.trim())).map((r) => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? "").trim()])));
+  return body.filter((r) => r.some((x) => x.trim())).map((r) => fromPairs(head.map((h, i) => [h.trim(), (r[i] || "").trim()])));
 }
 
 const num = (s) => (s ? Number(s) : undefined);
@@ -35,28 +41,31 @@ function toRoute(r, stats) {
   const sum = (f) => s.reduce((a, x) => a + f(x), 0);
   return {
     id: r.id, name: r.name, start: r.start, rwgps, note: r.note, description: r.description,
-    km: num(r.km) ?? Math.floor(sum((x) => x.m) / 1000),
+    km: or(num(r.km), Math.floor(sum((x) => x.m) / 1000)),
     gain: s.length ? sum((x) => x.gain_m) : undefined,
     unpaved: s.length ? Math.round(sum((x) => (x.m * x.unpaved_pct) / 100) / 1000) : undefined,
     rusa: num(r.rusa), perm: num(r.perm), cues: list(r.cues),
   };
 }
 
-async function loadContent() {
+function loadContent() {
   const get = (f) => fetch(`content/${f}`, { cache: "no-cache" }).then((res) => {
     if (!res.ok) throw new Error(`content/${f}: ${res.status}`);
     return f.endsWith(".json") ? res.json() : res.text().then(parseCsv);
   });
-  const [locations, routes, rides, stats] = await Promise.all(
-    ["locations.csv", "routes.csv", "rides.json", "route_stats.json"].map(get)
-  );
-  LOCATIONS = Object.fromEntries(locations.map(({ key, ...loc }) => [key, loc]));
-  ROUTES = routes.map((r) => toRoute(r, stats));
-  RIDES = rides;
-  routeById = Object.fromEntries(ROUTES.map((r) => [r.id, r]));
+  return Promise.all(["locations.csv", "routes.csv", "rides.json", "route_stats.json"].map(get)).then(([locations, routes, rides, stats]) => {
+    LOCATIONS = fromPairs(locations.map((loc) => [loc.key, loc]));
+    ROUTES = routes.map((r) => toRoute(r, stats));
+    RIDES = rides;
+    routeById = fromPairs(ROUTES.map((r) => [r.id, r]));
+  });
 }
 // The club's calendar day, not UTC's: in UTC, an evening-start ride would turn "past" at 7–8pm Eastern.
-const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+// Built from en-US parts because old browsers don't all format en-CA as YYYY-MM-DD.
+const today = new Date()
+  .toLocaleDateString("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" })
+  .replace(/\u200E/g, "")
+  .replace(/(\d+)\/(\d+)\/(\d+)/, "$3-$1-$2");
 
 const BANDS = [
   { key: "all", label: "All" },
@@ -71,13 +80,13 @@ const BANDS = [
 const inBand = (band, km) => band === "all" || BANDS.find((b) => b.key === band).test(km);
 // Team rides (flèche, trace, arrow, dart) get their own calendar chip, outside the distance bands.
 const isTeam = (ride) => /flèche|trace|arrow|dart/i.test(ride.type);
-const CAL_BANDS = [...BANDS, { key: "team", label: "Team" }];
+const CAL_BANDS = BANDS.concat({ key: "team", label: "Team" });
 const inCalBand = (band, ride) => band === "all" || (band === "team" ? isTeam(ride) : !isTeam(ride) && inBand(band, ride.km));
 
 const state = { infoOpen: false, routesBand: "all", calBand: "all", showPast: false, routeSort: [{ key: "km", dir: 1 }], routeType: "all", routeQuery: "" };
 
 function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  return String(or(s, "")).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
 // A ride is a RUSA event (date, type, km, route) plus local details from rides.csv;
@@ -89,14 +98,14 @@ function rideInfo(ride) {
   return {
     route,
     name: route ? route.name : ride.name || "TBD",
-    km: route?.km ?? ride.km,
-    start: ride.start || route?.start || ride.rusa_start,
+    km: or(route && route.km, ride.km),
+    start: ride.start || (route && route.start) || ride.rusa_start,
   };
 }
 
 // A start is either a LOCATIONS key (with a map link) or plain text like "Tully, NY".
-const startName = (start) => LOCATIONS[start]?.town ?? start ?? "";
-const mapStatus = (r) => (r.rwgps.length ? "map" : r.cues?.length ? "cue" : "none");
+const startName = (start) => or(LOCATIONS[start] && LOCATIONS[start].town, or(start, ""));
+const mapStatus = (r) => (r.rwgps.length ? "map" : r.cues && r.cues.length ? "cue" : "none");
 const hasMap = (r) => r.rwgps.length > 0;
 const MAP_STATUS = { map: "Map", cue: "Cue sheet only", none: "No route file" };
 // Climbing rating: feet per mile. 1 mountain < 40, 2 = 40–70, 3 > 70.
@@ -128,28 +137,34 @@ const LOGO_COLORS = {
   "#2c261f": "var(--logo-ink)",
 };
 
-async function bannerArt() {
-  const res = await fetch("assets/logo.svg", { cache: "no-cache" });
-  if (!res.ok) throw new Error(`assets/logo.svg: ${res.status}`);
-  const svg = new DOMParser().parseFromString(await res.text(), "image/svg+xml").documentElement;
-  svg.querySelectorAll("metadata, title").forEach((el) => el.remove());
+function bannerArt() {
+  return fetch("assets/logo.svg", { cache: "no-cache" }).then((res) => {
+    if (!res.ok) throw new Error(`assets/logo.svg: ${res.status}`);
+    return res.text();
+  }).then(drawBanner);
+}
+
+function drawBanner(text) {
+  const svg = new DOMParser().parseFromString(text, "image/svg+xml").documentElement;
+  const all = (selector) => Array.from(svg.querySelectorAll(selector));
+  all("metadata, title").forEach((el) => el.parentNode.removeChild(el));
   svg.removeAttribute("role");
   svg.removeAttribute("aria-label");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("class", "banner-art");
   svg.setAttribute("viewBox", "260 114 240 160");
-  for (const el of svg.querySelectorAll("[fill], [stroke]")) {
+  for (const el of all("[fill], [stroke]")) {
     for (const prop of ["fill", "stroke"]) {
       const v = LOGO_COLORS[el.getAttribute(prop)];
       if (v) el.style[prop] = v;
     }
   }
   const far = 4000;
-  for (const el of svg.querySelectorAll('rect[x="20"]')) {
+  for (const el of all('rect[x="20"]')) {
     el.setAttribute("x", -far);
     el.setAttribute("width", 2 * far);
   }
-  for (const el of svg.querySelectorAll("polygon")) {
+  for (const el of all("polygon")) {
     el.setAttribute("points", el.getAttribute("points").replace(/(^|\s)20,/g, `$1${-far},`));
   }
   return svg;
@@ -167,14 +182,14 @@ function rwgpsEmbed(id, label) {
 
 function startLink(start) {
   const loc = LOCATIONS[start];
-  if (!loc) return esc(start ?? "");
+  if (!loc) return esc(or(start, ""));
   return `<a href="${loc.map}" target="_blank" rel="noopener">${esc(loc.town)}</a> <span class="muted">· ${esc(loc.spot)}</span>`;
 }
 
 // Where a ride starts, for its calendar row: the exact spot linked to its map, then the town.
 function startPlace(start) {
   const loc = LOCATIONS[start];
-  if (!loc) return `Start: ${esc(start ?? "")}`;
+  if (!loc) return `Start: ${esc(or(start, ""))}`;
   return `Start: <a href="${loc.map}" target="_blank" rel="noopener">${esc(loc.spot)}</a>, ${esc(loc.town)}`;
 }
 
@@ -193,7 +208,7 @@ function classKm(ride) {
 
 function nominalKm(ride) {
   const d = classKm(ride);
-  return `${d ?? ride.km}<span>km</span>`;
+  return `${or(d, ride.km)}<span>km</span>`;
 }
 
 // Addresses are assembled here rather than written out in the HTML, to slow scrapers.
@@ -276,7 +291,7 @@ function rideRow(ride, opts = {}) {
     isTeam(ride) ? "Team" : "",
   ].filter(Boolean);
   const title = ride.link ? `<a href="${ride.link}">${esc(name)}</a>` : route ? `<a href="/routes/${route.id}">${esc(name)}</a>` : esc(name);
-  const blurb = opts.blurb === false ? "" : ride.description || (route?.description ? firstSentence(route.description) : "");
+  const blurb = opts.blurb === false ? "" : ride.description || (route && route.description ? firstSentence(route.description) : "");
   const finish = [ride.finish && startName(ride.finish), ride.finish_time].filter(Boolean).join(", ");
   return `
     <li class="ride${past ? " past" : ""}${ride.cancelled ? " cancelled" : ""}">
@@ -297,8 +312,8 @@ function rideRow(ride, opts = {}) {
           <span>Route ${km} km</span>
           ${finish ? `<span>Finish: ${esc(finish)}</span>` : ""}
           <span>${esc(ride.fee)}</span>
-          ${route?.rwgps.length ? `<span>${mapLinks(route.rwgps)}</span>` : ""}
-          ${route?.cues?.length ? `<span>${cueLinks(route.cues)}</span>` : ""}
+          ${route && route.rwgps.length ? `<span>${mapLinks(route.rwgps)}</span>` : ""}
+          ${route && route.cues && route.cues.length ? `<span>${cueLinks(route.cues)}</span>` : ""}
           ${ride.ebrevet ? `<span><a href="${ride.ebrevet}" target="_blank" rel="noopener">Event page</a></span>` : ""}
         </div>
         ${blurb ? `<p class="ride-blurb">${esc(blurb)}</p>` : ""}
@@ -456,7 +471,7 @@ const ROUTE_COLS = [
   { key: "name", label: "Route", val: (r) => r.name },
   { key: "km", label: "Distance", val: (r) => r.km, num: true },
   { key: "start", label: "Start", val: (r) => startName(r.start) },
-  { key: "climb", label: "Climbing", val: (r) => ftPerMile(r) ?? -1, num: true },
+  { key: "climb", label: "Climbing", val: (r) => or(ftPerMile(r), -1), num: true },
   { key: "brevet", label: "RUSA route", val: (r) => (r.rusa ? 1 : 0), num: true, check: true },
   { key: "perm", label: "Permanent", val: (r) => (r.perm ? 1 : 0), num: true, check: true },
 ];
@@ -484,7 +499,7 @@ function routes() {
 function routeTable() {
   const q = state.routeQuery.trim().toLowerCase();
   // Most recently clicked column first; earlier clicks break ties.
-  const sorts = state.routeSort.map((s) => ({ ...s, col: ROUTE_COLS.find((c) => c.key === s.key) }));
+  const sorts = state.routeSort.map((s) => ({ key: s.key, dir: s.dir, col: ROUTE_COLS.find((c) => c.key === s.key) }));
   const { key, dir } = sorts[0];
   const list = ROUTES.filter((r) => inBand(state.routesBand, r.km))
     .filter((r) => ({ all: true, brevet: r.rusa, perm: r.perm, draft: isDraft(r) })[state.routeType])
@@ -538,7 +553,7 @@ function routeDetail(id) {
       ${r.rusa ? `<div><span>RUSA route</span><a href="https://rusa.org/cgi-bin/routeview_PF.pl?rtid=${r.rusa}" target="_blank" rel="noopener">#${r.rusa}</a></div>` : ""}
       ${r.perm ? `<div><span>Permanent</span><a href="https://rusa.org/cgi-bin/permview_GF.pl?permid=${r.perm}" target="_blank" rel="noopener">#${r.perm}</a></div>` : ""}
       ${isDraft(r) ? `<div><span>Status</span>Draft, not yet approved by RUSA</div>` : ""}
-      ${r.cues?.length ? `<div><span>Cue sheet${r.cues.length > 1 ? "s" : ""}</span>${r.cues.map((c, i) => `<a href="${c}" target="_blank" rel="noopener">PDF${r.cues.length > 1 ? " " + (i + 1) : ""}</a>`).join(" · ")}</div>` : ""}
+      ${r.cues && r.cues.length ? `<div><span>Cue sheet${r.cues.length > 1 ? "s" : ""}</span>${r.cues.map((c, i) => `<a href="${c}" target="_blank" rel="noopener">PDF${r.cues.length > 1 ? " " + (i + 1) : ""}</a>`).join(" · ")}</div>` : ""}
     </div>
     ${r.note ? `<p class="route-note">${esc(r.note)}</p>` : ""}
     ${maps}
@@ -551,7 +566,10 @@ function calendar() {
   const rides = RIDES.filter((r) => (state.showPast || r.date >= today) && inCalBand(state.calBand, r))
     .sort((a, b) => a.date.localeCompare(b.date));
   const byMonth = {};
-  for (const r of rides) (byMonth[r.date.slice(0, 7)] ||= []).push(r);
+  for (const r of rides) {
+    const ym = r.date.slice(0, 7);
+    (byMonth[ym] || (byMonth[ym] = [])).push(r);
+  }
   return `
     <h1>Calendar</h1>
     ${rideInfoBox("Before you ride")}
@@ -559,9 +577,9 @@ function calendar() {
       ${chips(state.calBand, "calBand", CAL_BANDS)}
       <label class="toggle"><input type="checkbox" id="showPast" ${state.showPast ? "checked" : ""}> Show past rides</label>
     </div>
-    ${Object.entries(byMonth).map(([ym, list]) => `
+    ${Object.keys(byMonth).map((ym) => `
       <h2 class="month">${fmtDate(ym + "-01", { month: "long", year: "numeric" })}</h2>
-      <ul class="rides">${list.map((r) => rideRow(r)).join("")}</ul>`).join("") || `<p class="muted">No rides match.</p>`}`;
+      <ul class="rides">${byMonth[ym].map((r) => rideRow(r)).join("")}</ul>`).join("") || `<p class="muted">No rides match.</p>`}`;
 }
 
 function lighting() {
@@ -854,7 +872,7 @@ function render() {
   else if (tab === "rider-info") html = riderInfo();
   else html = home();
   app.innerHTML = html;
-  document.querySelectorAll(".tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === (tab || "home")));
+  Array.from(document.querySelectorAll(".tabs a")).forEach((a) => a.classList.toggle("active", a.dataset.tab === (tab || "home")));
 }
 
 app.addEventListener("click", (e) => {
@@ -890,7 +908,7 @@ app.addEventListener("click", (e) => {
 // Keep "Before you ride" open or closed across re-renders (filter chips redraw the page).
 // toggle doesn't bubble, so listen in the capture phase.
 app.addEventListener("toggle", (e) => {
-  if (e.target.classList?.contains("ride-info")) state.infoOpen = e.target.open;
+  if (e.target.classList && e.target.classList.contains("ride-info")) state.infoOpen = e.target.open;
 }, true);
 // Re-render only the table so the search box keeps focus while typing.
 app.addEventListener("input", (e) => {
@@ -938,8 +956,11 @@ window.addEventListener("hashchange", () => {
 });
 fromHash();
 // The art is decoration; without it the banner still shows the club name.
-bannerArt().then((svg) => document.querySelector(".banner-inner").prepend(svg), (err) => console.warn(err));
-document.querySelectorAll("[data-email]").forEach((el) => { el.outerHTML = mailLink(el.dataset.email); });
+bannerArt().then((svg) => {
+  const banner = document.querySelector(".banner-inner");
+  banner.insertBefore(svg, banner.firstChild);
+}, (err) => console.warn(err));
+Array.from(document.querySelectorAll("[data-email]")).forEach((el) => { el.outerHTML = mailLink(el.dataset.email); });
 loadContent().then(() => { render(); if (location.hash) scrollToTarget(); }, (err) => {
   console.error(err);
   app.innerHTML = loadError();
