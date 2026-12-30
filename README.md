@@ -67,7 +67,7 @@ Some riders use old computers, so keep newer features out of `app.js` and `style
 | Pages work (layout may be plain) | 49 | 44 | 10.1 | 15 |
 | Layout looks as designed | 88 | 89 | 15 | 88 |
 
-Internet Explorer is not supported. These versions come from published feature support, not from testing in those browsers.
+Internet Explorer is not supported. If `app.js` can't run, a small ES5 script in `index.html` replaces the loading message with "Browser not supported" and links. These versions come from published feature support, not from testing in those browsers.
 
 - `app.js` stays at ES2016: no `async`/`await`, `?.`, `??`, `||=`, object spread, `.at()`, `Object.entries` or `Object.fromEntries`. Check the syntax with `npx acorn --ecma2016 --silent site/app.js` (it does not catch newer built-in functions).
 - The lower row is set by CSS with no like-for-like replacement, mainly `aspect-ratio` and `gap` in flex layouts.

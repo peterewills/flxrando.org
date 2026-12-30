@@ -54,6 +54,20 @@
     </div>
   </footer>
 
+  <noscript><p class="wrap">This site needs JavaScript. Our events are also listed on <a href="https://rusa.org/cgi-bin/eventsearch_GF.pl">RUSA's event search</a> (region NY: Central/Western).</p></noscript>
   <script src="app.js"></script>
+  <!-- If app.js could not run (usually an old browser), say so instead of "Loading…" forever.
+       Keep this script plain ES5 so that any browser can run it. -->
+  <script>
+    if (!window.appStarted) {
+      var rba = ["pdusel", "sprintmail.com"].join("@"); // same address as EMAILS in app.js
+      document.getElementById("app").innerHTML =
+        "<h1>Browser not supported</h1>" +
+        "<p>This site can't run in this browser. Try updating it, or use a newer browser or a phone.</p>" +
+        '<p>Our events are also listed on <a href="https://rusa.org/cgi-bin/eventsearch_GF.pl">RUSA\'s event search</a> ' +
+        '(region NY: Central/Western) and on <a href="https://randonneuring.org">randonneuring.org</a>.</p>' +
+        '<p>To register or ask a question, email the RBA at <a href="mailto:' + rba + '">' + rba + "</a>.</p>";
+    }
+  </script>
 </body>
 </html>

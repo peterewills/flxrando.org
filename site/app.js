@@ -965,3 +965,5 @@ loadContent().then(() => { render(); if (location.hash) scrollToTarget(); }, (er
   console.error(err);
   app.innerHTML = loadError();
 });
+// Tells index.html that this script ran; keep it last.
+window.appStarted = true;
